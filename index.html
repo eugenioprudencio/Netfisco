@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetFisco</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c4170c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday news reading: sober, factual headlines, no hype
+   IDEA a big Brazilian news portal: white header, editorias by colour, manchete with photo, latest-news feed, article page
+   PICTURE illustrated "photos" per editoria (Brasília, escritório contábil, mesa fiscal, servidores, lousa, livro)
+   COLOUR white page, ink #1a1a1a, editoria colours (red, blue, green, violet, orange, magenta); night is near-black
+   TYPE Roboto Flex 800 for headlines, 400 for text
+   LAYOUT one column to 760px: header, editorias, manchete, two submanchetes, feed with thumb at right; article as full page */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#1a1a1a,#f1f1f1);--mut:light-dark(#555a60,#a9aeb4);--line:light-dark(#e6e6e6,#2a2c30);--soft:light-dark(#f4f5f7,#1b1d21);--ok:#0a8a4a;--bad:#d1281f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Roboto Flex",Roboto,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0669de;outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;margin:0;white-space:nowrap}
+.logo i{font-style:normal;color:#c4170c}
+.date{font-size:13px;color:var(--mut);white-space:nowrap}
+.strip{display:flex;height:4px}
+.strip span{flex:1}
+.nav{display:flex;gap:4px;overflow-x:auto;max-width:760px;margin:0 auto;padding:0 12px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.nav button{flex:none;border:0;background:none;padding:12px 10px 10px;font-weight:600;font-size:15px;color:var(--mut);border-bottom:3px solid transparent;min-height:44px}
+.nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--c,#1a1a1a)}
+.score{font-size:13px;color:var(--mut);padding:10px 0 0}
+.score b{color:var(--ink)}
+.card{display:block;width:100%;text-align:left;border:0;background:none;padding:0}
+.lead{margin:14px 0 6px;position:relative;border-radius:6px;overflow:hidden}
+.lead .ph{aspect-ratio:16/10}
+.ph svg{display:block;width:100%;height:100%}
+.lead .ov{position:absolute;inset:auto 0 0 0;padding:60px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}
+.ch{font-size:13px;font-weight:800;color:var(--c)}
+.lead .ch{color:#fff;opacity:.92}
+.lead h2{font-weight:800;font-size:clamp(25px,5.6vw,36px);line-height:1.08;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
+.lead p{margin:8px 0 0;font-size:15px;opacity:.9}
+.subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.subs .ph{aspect-ratio:16/10;border-radius:6px;overflow:hidden;margin-bottom:8px}
+.subs h3{font-weight:800;font-size:18px;line-height:1.15;letter-spacing:-.01em;margin:2px 0 0}
+.sec{font-weight:800;font-size:20px;margin:22px 0 4px;letter-spacing:-.01em}
+.feed{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
+.it h3{font-weight:800;font-size:19px;line-height:1.16;letter-spacing:-.01em;margin:3px 0 4px}
+.it p{margin:0;color:var(--mut);font-size:14px;line-height:1.4}
+.it .ph{aspect-ratio:1/1;border-radius:6px;overflow:hidden}
+.when{font-size:12px;color:var(--mut);margin-top:6px;display:block}
+.seen h2,.seen h3{color:var(--mut)}
+.lead.seen h2{color:#fff}
+.tag{font-size:12px;font-weight:600;margin-left:6px}
+.tag.y{color:var(--ok)}
+.tag.n{color:var(--bad)}
+.leadw{margin:14px 0 6px}
+.leadw .lead{margin:0}
+.rel{list-style:none;margin:0;padding:0 0 4px}
+.rel li{border-top:1px solid var(--line)}
+.rel button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 0 9px 14px;position:relative;min-height:44px}
+.rel button::before{content:"";position:absolute;left:2px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.rel span{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.rel small{color:var(--mut);font-size:12px}
+.post{border-bottom:1px solid var(--line)}
+.post .it{border-bottom:0;padding-bottom:10px}
+.sc .rel span{font-size:14px}
+.blk{background:var(--soft);margin:12px -16px;padding:16px;display:grid;gap:12px}
+.bh{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.bf{position:relative;border:0;padding:0;border-radius:6px;overflow:hidden;text-align:left;background:none}
+.bf .ph{aspect-ratio:16/9}
+.bf .ov{position:absolute;inset:auto 0 0 0;padding:44px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}
+.bf h4{margin:0;font-size:20px;line-height:1.15;font-weight:800}
+.bf small{opacity:.85;font-size:12px}
+.bs{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;border:0;background:none;padding:0;text-align:left;align-items:center}
+.bs .ph{aspect-ratio:1/1;border-radius:6px;overflow:hidden}
+.bs h5{margin:0 0 2px;font-size:16px;line-height:1.2;font-weight:800}
+.bs small{color:var(--mut);font-size:12px}
+.bs.seen h5,.bf.seen h4{opacity:.7}
+.more-b{display:block;width:100%;margin:18px 0 0;min-height:48px;border-radius:6px;border:0;background:#c4170c;color:#fff;font-weight:800;font-size:16px}
+.fmt{display:inline-block;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;padding:2px 8px;border-radius:3px;margin-right:8px}
+.st{font-size:18px;font-weight:800;margin:6px 0 8px}
+.lst{margin:0 0 18px;padding-left:22px;font-size:17px;line-height:1.55}
+.lst li{margin-bottom:10px}
+.lst li::marker{font-weight:800;color:var(--c)}
+.tb{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 18px;min-width:420px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.tb thead th{border-bottom:3px solid var(--c);font-size:14px}
+.tb tbody th{font-weight:800;width:28%}
+.pv{border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 0 18px}
+.pv h4,.cf h4,.pts h4{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--c)}
+.pvb{font-size:13px;color:var(--mut);margin:0 0 8px;font-weight:600}
+.pve{font-weight:600;margin:0 0 8px}
+.pvo{list-style:none;padding:0;margin:0 0 10px}
+.pvo li{padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.pv summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;color:var(--c)}
+.cf{background:light-dark(#fff6e5,#2a2213);border-left:4px solid #e08a00;padding:12px 14px;margin:0 0 18px;border-radius:0 6px 6px 0}
+.cf h4{color:#b86e00}
+.cf p,.pv p{margin:0;font-size:16px;line-height:1.5}
+.pts{margin:0 0 18px}
+.pts ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.pts li{background:var(--soft);padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px}
+.txt code,.cf code{font-size:14px;background:var(--soft);padding:1px 4px;border-radius:3px}
+.ev{border:1px solid var(--line);border-radius:6px;margin:0 0 18px;background:var(--bg)}
+.ev summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ev summary::-webkit-details-marker{display:none}
+.ev summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:16px;line-height:1}
+.ev[open] summary::before{content:"−"}
+.ev summary small{font-weight:600;color:var(--mut);font-size:13px}
+.evi{padding:12px 14px;border-top:1px solid var(--line)}
+.evi h5{margin:6px 0 6px;font-size:15px;font-weight:800}
+.evi blockquote{margin:0 0 6px;padding:0 0 0 12px;border-left:3px solid var(--line);font-family:Georgia,serif;font-size:15px;line-height:1.55}
+.evi a{font-size:13px;font-weight:600;color:var(--c)}
+.evk{font-size:11px;font-weight:800;padding:2px 7px;border-radius:3px;color:#fff}
+.evk-L{background:#0a5c36}.evk-R{background:#0669de}.evk-J{background:#c4170c}.evk-T{background:#555}
+.foot{color:var(--mut);font-size:13px;padding:24px 0 48px}
+.foot button{background:none;border:0;padding:0;text-decoration:underline;color:var(--mut);font-size:13px}
+.art{position:fixed;inset:0;background:var(--bg);overflow-y:auto;display:none;z-index:9}
+.art.on{display:block}
+.abar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+.abar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.back{border:0;background:none;font-weight:600;min-height:44px;padding:0 8px 0 0;font-size:15px}
+.ac{max-width:680px;margin:0 auto;padding:22px 16px 48px}
+.ac h1{font-weight:800;font-size:clamp(28px,6.4vw,40px);line-height:1.08;letter-spacing:-.025em;margin:6px 0 10px;text-wrap:balance}
+.fina{font-size:19px;line-height:1.4;color:var(--mut);margin:0 0 14px}
+.by{font-size:13px;color:var(--mut);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:18px}
+.by b{color:var(--ink)}
+figure{margin:0 -16px 18px}
+figure .ph{aspect-ratio:16/9}
+figcaption{font-size:13px;color:var(--mut);padding:6px 16px 0}
+.txt{font-size:18px;line-height:1.65;margin:0 0 14px}
+.src{font-size:14px;color:var(--mut);margin:0 0 22px}
+.jur{border-left:4px solid var(--c);background:var(--soft);padding:12px 14px;margin:0 0 18px;border-radius:0 6px 6px 0}
+.jur h4{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--c)}
+.jur p{margin:0;font-size:16px;line-height:1.5}
+.meu{font-size:13px;font-weight:600;color:var(--mut);margin:-6px 0 18px}
+.quiz{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:6px;padding:16px;background:var(--soft)}
+.quiz h4{margin:0 0 4px;font-size:15px;font-weight:800}
+.quiz p{margin:0 0 14px;font-size:17px;font-weight:600;line-height:1.4}
+.bt{display:flex;gap:10px;flex-wrap:wrap}
+.b{flex:1 1 120px;min-height:46px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);font-weight:800;font-size:15px}
+.b.rt{background:var(--ok);border-color:var(--ok);color:#fff}
+.b.wr{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin:14px 0 0;font-size:15px}
+.fb b{display:block;font-size:16px;margin-bottom:2px}
+.more{margin-top:28px}
+.more h4{font-size:17px;font-weight:800;margin:0;padding-bottom:6px;border-bottom:3px solid var(--c)}
+.nx{display:block;width:100%;margin-top:22px;min-height:48px;border-radius:6px;border:0;background:var(--c);color:#fff;font-weight:800;font-size:16px}
+@media(max-width:420px){.it{grid-template-columns:minmax(0,1fr) 96px}.subs h3{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1 class="logo">net<i>fisco</i></h1><span class="date" id="dt"></span></div><div class="strip" id="strip"></div></header>
+<nav class="nav" id="nav" aria-label="Editorias"></nav>
+<main class="wrap">
+<div class="score" id="score"></div>
+<div id="home"></div>
+<p class="foot">Edição montada com os seus resumos da pasta Futuro auditor fiscal e os seus pontos fracos no Guruja. Casos marcados como ilustrativos foram criados para fins de estudo. Fotos: Unsplash. <button id="reset" type="button">Zerar meu progresso</button></p>
+</main>
+<div class="art" id="art" role="dialog" aria-modal="true" aria-labelledby="aT">
+<div class="abar"><div class="wrap"><button class="back" id="back" type="button">← Voltar</button><span class="logo" style="font-size:18px">net<i>fisco</i></span></div></div>
+<article class="ac" id="ac"></article>
+</div>
+
+<script>
+{
+const M={
+cons:{n:"Constitucional",c:"#0a7d47"},
+trib:{n:"Tributário",c:"#c4170c"},
+cont:{n:"Contabilidade",c:"#0669de"},
+ti:{n:"Tecnologia",c:"#6b38c9"},
+rlm:{n:"Lógica",c:"#e06400"},
+adm:{n:"Administrativo",c:"#00838f"},
+port:{n:"Português",c:"#b0127a"}
+};
+const PH={cons:["foto-cons.jpg"],trib:["foto-trib.jpg"],cont:["foto-cont.jpg"],ti:["foto-ti.jpg"],adm:["foto-adm.jpg"],rlm:["foto-logica.jpg"],port:["foto-portugues.jpg"]};
+const S=[
+{id:"n1",m:"trib",d:"Crédito tributário",f:"caso",ill:1,g:"cred",ch:"Execução fiscal",h:"Dono de padaria pede parcelamento, estado nega, e dívida que ia prescrever ganha mais 5 anos",l:"Para o STJ, o simples pedido vale como confissão de dívida, mesmo se for recusado",
+p:["A padaria devia R$ 80 mil de ICMS, com o crédito definitivamente constituído em março de 2021. Em fevereiro de 2026, a um mês da prescrição, o dono pediu parcelamento. O estado negou. Ele achou que bastava esperar março chegar. Errou.","O pedido, mesmo indeferido, é ato inequívoco de reconhecimento do débito e <b>interrompe a prescrição</b> (CTN, art. 174, §1º, IV). O prazo de 5 anos volta a contar do zero a partir do pedido."],
+cf:"<b>Pedir</b> o parcelamento interrompe a prescrição; <b>obter</b> o parcelamento suspende a exigibilidade (art. 151, VI); e o parcelamento concedido <b>de ofício</b>, sem adesão do contribuinte, não interrompe nada, porque não houve confissão.",
+j:"STJ, Súmula 653: o pedido de parcelamento fiscal, ainda que indeferido, interrompe o prazo prescricional, pois caracteriza confissão extrajudicial do débito.",
+pt:["Pedido interrompe a prescrição","Concessão suspende a exigibilidade","Parcelamento de ofício não interrompe"],s:"CTN, arts. 151, VI, e 174, §1º, IV",
+q:"O pedido de parcelamento indeferido não interrompe a prescrição, pois não chegou a haver acordo com o fisco.",a:"E",w:"Interrompe mesmo indeferido (Súmula 653)."},
+
+{id:"n2",m:"trib",d:"Responsabilidade tributária",f:"caso",ill:1,g:"resp",ch:"Sócio na mira",h:"Loja fecha as portas sem avisar o fisco, e a cobrança vai parar no CPF do sócio-gerente",l:"Atrasar imposto não basta para responsabilizar o sócio; sumir do endereço, sim",
+p:["A Moda Centro Ltda. acumulou R$ 120 mil em tributos atrasados. Enquanto apenas devia, o sócio-gerente estava protegido: o simples inadimplemento da empresa não o torna responsável. O problema veio quando a loja encerrou as atividades, entregou o ponto e não comunicou nada aos órgãos competentes.","Quando o oficial de justiça não encontrou a empresa no domicílio fiscal, a Fazenda pediu o redirecionamento da execução. A dissolução irregular é tratada como infração à lei, o que atrai a responsabilidade pessoal de diretores, gerentes e representantes (CTN, art. 135, III)."],
+cf:"Atraso sozinho não responsabiliza o sócio (Súmula 430). Fechar sem comunicar faz presumir a dissolução irregular (Súmula 435). E o art. 135 mira quem tem poder de gestão, não o sócio que nunca administrou.",
+j:"STJ, Súmula 430: o inadimplemento da obrigação tributária pela sociedade não gera, por si só, a responsabilidade solidária do sócio-gerente. Súmula 435: presume-se dissolvida irregularmente a empresa que deixar de funcionar no seu domicílio fiscal sem comunicação aos órgãos competentes, legitimando o redirecionamento da execução fiscal para o sócio-gerente.",
+pt:["Atraso no pagamento não basta","Fechar sem comunicar presume dissolução irregular","Responde quem administra"],s:"CTN, art. 135, III",
+q:"Presume-se dissolvida irregularmente a empresa que deixa de funcionar no seu domicílio fiscal sem comunicar os órgãos competentes.",a:"C",w:"É o texto da Súmula 435."},
+
+{id:"n3",m:"trib",d:"Caderno de erros",f:"prova",g:"resp",ch:"Caiu na prova 📝",h:"Academia é vendida, dono passa em concurso: quem paga o ISS atrasado?",l:"Questão da FGV para auditor de Nova Iguaçu (2024) testou a sucessão do art. 133",
+p:["Caio vendeu a Academia Ômega para a Academia Delta, que seguiu no mesmo ramo. Três meses depois, passou num concurso e desistiu de abrir qualquer outro negócio. A prefeitura mandou para a Delta todos os débitos de ISS da Ômega.","O art. 133 do CTN tem duas saídas. Se o vendedor cessa a exploração, o adquirente responde integralmente. Se o vendedor prossegue, ou inicia nova atividade em até seis meses, o adquirente responde só subsidiariamente."],
+pv:{b:"FGV · 2024 · Auditor Fiscal do Tesouro Municipal (Pref. Nova Iguaçu)",e:"Com relação à situação descrita, é correto afirmar que",o:["A) a cobrança não é válida, pois não houve fusão, transformação ou incorporação","B) a cobrança é válida e integral, pois até seis meses o adquirente, no caso a Academia Ômega, responde integralmente","C) a cobrança não é válida, pois não houve continuação por sócio remanescente sob a razão social da Ômega","D) a cobrança é válida, porém subsidiária à Academia Delta, pois o alienante cessou a atividade","E) a cobrança é válida e integral, pois a Delta adquiriu o estabelecimento, continuou o ramo e o alienante cessou a atividade"],gab:"E",c:"Caio cessou a atividade, então a Delta responde integralmente. A B inverte quem é o adquirente; a D erra o efeito, porque a cessação gera responsabilidade integral, e não subsidiária."},
+j:"STJ, Súmula 554: na sucessão empresarial, a responsabilidade da sucessora abrange não apenas os tributos devidos pela sucedida, mas também as multas moratórias ou punitivas referentes a fatos geradores ocorridos até a data da sucessão.",
+pt:["Vendedor parou: adquirente responde integralmente","Vendedor seguiu ou voltou em 6 meses: subsidiariamente","Multas também passam (Súmula 554)"],s:"CTN, art. 133",
+q:"Se o alienante iniciar nova atividade quatro meses depois da venda, o adquirente responde subsidiariamente pelos tributos.",a:"C",w:"Nova atividade em até 6 meses: responsabilidade subsidiária (art. 133, II)."},
+
+{id:"n4",m:"trib",d:"Caderno de erros",f:"prova",g:"infr",ch:"Caiu na prova 📝",h:"Infração pequena merece perdão? A Cebraspe perguntou e a resposta é não",l:"Questão da Sefaz-DF (2020) explorou o art. 136 do CTN",
+p:["Na prova de auditor da Receita do DF, a Cebraspe afirmou que o CTN admite o princípio da insignificância nos ilícitos tributários, de modo que a infração dependeria da efetividade e da extensão dos efeitos do ato.","O art. 136 diz o contrário: salvo disposição de lei em contrário, a responsabilidade por infrações independe da intenção do agente e da efetividade, natureza e extensão dos efeitos do ato."],
+pv:{b:"Cebraspe · 2020 · Auditor Fiscal da Receita do DF",e:"O CTN admite a aplicação do princípio da insignificância aos ilícitos tributários, de modo que a ocorrência da infração fiscal depende da análise da efetividade e da extensão dos efeitos do ato.",o:["Certo","Errado"],gab:"Errado",c:"A infração independe dos efeitos do ato (art. 136). Uma lei específica pode dispor em contrário, mas o CTN não traz a insignificância."},
+cf:"A regra é objetiva, mas tem a ressalva “salvo disposição de lei em contrário”. E o art. 137 lista casos em que a responsabilidade é pessoal do agente, como crimes, contravenções e dolo específico.",
+pt:["Independe da intenção","Independe da extensão dos efeitos","Lei pode dispor em contrário"],s:"CTN, arts. 136 e 137",
+q:"A responsabilidade por infrações da legislação tributária depende da intenção do agente.",a:"E",w:"Independe da intenção, salvo lei em contrário."},
+
+{id:"n5",m:"trib",d:"Caderno de erros",f:"prova",g:"imun",ch:"Caiu na prova 📝",h:"Universidade estadual cobra mensalidade: incide Imposto de Renda? A FGV dividiu os candidatos",l:"Questão da Sefaz-AM (2022) girou em torno da palavra “mesma”",
+p:["Um estado cria uma universidade como autarquia, e ela passa a oferecer alguns cursos pagos. A FGV perguntou se incide Imposto de Renda sobre essa receita.","A imunidade recíproca se estende às autarquias, mas só quanto ao patrimônio, à renda e aos serviços vinculados às suas finalidades essenciais ou delas decorrentes (CF, art. 150, §2º). E o §3º afasta a imunidade quando há contraprestação ou pagamento de preços ou tarifas pelo usuário."],
+pv:{b:"FGV · 2022 · Técnico da Fazenda Estadual (Sefaz-AM)",e:"Sobre esses cursos, haverá incidência do Imposto sobre a Renda?",o:["A) Não. A autarquia estadual goza da mesma imunidade dos Estados em relação ao seu patrimônio e renda","B) Sim, pois a autarquia estadual não tem imunidade dos Estados","C) Não, pois o ensino universitário está isento de Imposto sobre a Renda","D) Sim. Haverá incidência se houver convênio com particulares","E) Sim, pois há contraprestação ou pagamento de preços ou tarifas pelo usuário"],gab:"E",c:"É o gabarito que você registrou no caderno de erros. A A tropeça no “mesma”: a imunidade da autarquia é condicionada à finalidade, a do Estado não. A E reproduz a ressalva do §3º."},
+cf:"Autarquia e fundação pública: imunidade condicionada às finalidades essenciais. Correios: incluídos no texto pela EC 132/2023. Cobrança de preço ou tarifa do usuário afasta a imunidade.",
+pt:["Imunidade da autarquia é condicionada","Preço ou tarifa do usuário afasta a imunidade","Estado e autarquia não têm a “mesma” imunidade"],s:"CF, art. 150, VI, a, §§2º e 3º",
+q:"A imunidade recíproca não se aplica quando há contraprestação ou pagamento de preços ou tarifas pelo usuário.",a:"C",w:"É a ressalva do art. 150, §3º."},
+
+{id:"n6",m:"trib",d:"Caderno de erros",f:"prova",g:"prazo",ch:"Caiu na prova 📝",h:"Prazo de 7 dias começa na véspera do feriado do padroeiro: quando ele vence?",l:"Questão da FGV para fiscal de rendas do Rio (2023) exigiu a contagem do art. 210 do CTN",
+p:["Em um município, 20 de janeiro de 2023, uma sexta-feira, é feriado do padroeiro. Um prazo tributário de 7 dias se inicia em 19 de janeiro, quinta-feira. A FGV pediu a data do vencimento.","O art. 210 manda excluir o dia de início e incluir o do vencimento, e diz que o prazo só se inicia e só vence em dia de expediente normal. Como 20 é feriado e 21 e 22 caem no fim de semana, a contagem começa na segunda, 23. O sétimo dia é domingo, 29, e o vencimento passa para segunda, 30 de janeiro."],
+pv:{b:"FGV · 2023 · Fiscal de Rendas (Pref. Rio de Janeiro)",e:"Um prazo tributário municipal de sete dias, cujo início se dê em 19 de janeiro de 2023, terá como vencimento o dia:",o:["A) 25 de janeiro de 2023","B) 26 de janeiro de 2023","C) 29 de janeiro de 2023","D) 30 de janeiro de 2023","E) 31 de janeiro de 2023"],gab:"D",c:"Pela contagem do art. 210, a conta leva a 30 de janeiro. Não encontrei o gabarito oficial publicado: confira no TEC."},
+cf:"Prazo tributário é contínuo, não conta só dias úteis. O que muda é o início e o fim: os dois precisam cair em dia de expediente normal.",
+pt:["Exclui o dia de início","Prazo corrido, inclusive em fim de semana","Início e vencimento só em dia de expediente"],s:"CTN, art. 210",
+q:"Os prazos do CTN são contados apenas em dias úteis.",a:"E",w:"São contínuos; só o início e o vencimento exigem dia de expediente."},
+
+{id:"n7",m:"adm",d:"Licitações",f:"lado",g:"lic",ch:"Licitações 📑",h:"Dispensa ou inexigibilidade? A diferença que derruba candidato em toda prova de licitação",l:"Uma depende de autorização da lei; a outra, da impossibilidade de competir",
+p:["As duas são contratação direta, sem licitação, e por isso vivem sendo confundidas. A pergunta que resolve é uma só: dava para ter disputa?","Se a competição é inviável, a licitação é inexigível (art. 74). Se a disputa seria possível, mas a lei autoriza contratar direto, é dispensa (art. 75)."],
+tb:{h:["","Inexigibilidade","Dispensa"],r:[["Competição","Inviável","Possível, mas a lei libera"],["Lista na lei","Exemplificativa (art. 74)","Taxativa (art. 75)"],["Exemplos","Fornecedor exclusivo, artista consagrado, serviço técnico de notória especialização, imóvel cujas características tornem necessária sua escolha","Baixo valor, emergência ou calamidade, licitação anterior sem interessados ou sem propostas válidas"]]},
+cf:"A locação de imóvel cujas características tornem necessária sua escolha era dispensa na Lei 8.666 e passou para a inexigibilidade na Lei 14.133 (art. 74, V).",
+pt:["Inviável competir: inexigível","Possível competir, lei libera: dispensa","Imóvel específico agora é inexigibilidade"],s:"Lei 14.133/2021, arts. 74 e 75",
+q:"Na Lei 14.133/2021, a locação de imóvel cujas características de instalação e localização tornem necessária sua escolha é hipótese de dispensa de licitação.",a:"E",w:"É inexigibilidade (art. 74, V)."},
+
+{id:"n8",m:"adm",d:"Licitações",f:"lista",g:"lic",ch:"Licitações 📑",h:"Cinco regras da nova Lei de Licitações que mais aparecem nas provas; veja",l:"Do pregão ao leilão de imóvel, os pontos que estão no seu resumo",
+p:["A Lei 14.133/2021 substituiu a 8.666 e virou presença certa em prova fiscal. Estes são os cinco pontos do seu resumo que mais rendem questão:"],
+ls:["<b>Pregão não serve para obra.</b> É para bens e serviços comuns, inclusive serviços comuns de engenharia, com julgamento por menor preço ou maior desconto (art. 29).","<b>Agente de contratação é servidor efetivo.</b> É designado entre servidores efetivos ou empregados públicos dos quadros permanentes (art. 8º).","<b>Fiscal do contrato, preferencialmente efetivo.</b> Para os demais agentes, a lei usa “preferencialmente” (art. 7º).","<b>Sede do licitante não pode pesar.</b> É vedado criar preferências ou distinções por naturalidade, sede ou domicílio (art. 9º, I, b).","<b>Imóvel recebido em dação vai a leilão sem lei autorizando.</b> Basta avaliação prévia e licitação na modalidade leilão (art. 76, §1º)."],
+cf:"Obra nunca vai para pregão, mas serviço comum de engenharia, como a manutenção padronizada do que já existe, pode.",
+pt:["Pregão: bens e serviços comuns","Agente de contratação: obrigatoriamente efetivo","Imóvel de dação: leilão sem autorização legislativa"],s:"Lei 14.133/2021, arts. 7º a 9º, 29 e 76",
+q:"O agente de contratação pode ser ocupante exclusivamente de cargo em comissão.",a:"E",w:"Deve ser servidor efetivo ou empregado dos quadros permanentes (art. 8º)."},
+
+{id:"n9",m:"cont",d:"Aula 23 · CPC 18",f:"entenda",g:"cpc18",ch:"CPC 18",h:"Holding com só 18% das ações é tratada como coligada; entenda o caso cobrado pela FGV",l:"A presunção dos 20% é relativa e cai diante dos indícios certos",
+p:["A Holding Beta tem 18% das ações ordinárias da Delta, sem acordo de acionistas. Mas indica um conselheiro de administração, participa das decisões estratégicas e fornece tecnologia exclusiva, sem a qual a Delta não produz. Na prova de perito do CFC (FGV, 2025), a pergunta era se havia influência significativa.","Havia. Com 20% ou mais do voto, presume-se a influência; abaixo disso, presume-se que não. Só que a presunção é relativa nos dois sentidos, e o item 6 do CPC 18 lista os indícios que a derrubam. Beta tinha três deles: Delta é coligada e vai para a equivalência patrimonial."],
+lt:"Os 5 indícios do item 6",ls:["Representação no conselho de administração ou na diretoria","Participação nas políticas, inclusive de dividendos","Operações materiais entre investidor e investida","Intercâmbio de diretores ou gerentes","Fornecimento de informação técnica essencial"],
+cf:"Conselho fiscal não está na lista. E influência não é controle: acima de 50% do capital votante, a investida é controlada.",
+pt:["20% é presunção relativa","Um indício pode bastar abaixo de 20%","Conselho fiscal não conta"],s:"CPC 18 (R2), itens 5 e 6",
+q:"Investidora com 18% do capital votante que indica membro do conselho de administração da investida deve aplicar a equivalência patrimonial.",a:"C",w:"O indício afasta a presunção de ausência de influência."},
+
+{id:"n10",m:"cont",d:"Aula 23 · CPC 18",f:"entenda",g:"cpc18",ch:"Equivalência patrimonial",h:"Tem 30% do voto, mas o ganho de equivalência sai com 15%: a conta que confunde na prova",l:"O voto classifica a investida; o capital total calcula o resultado",
+p:["Uma empresa compra 30% das ações ordinárias de outra e nenhuma preferencial. As ordinárias são metade do capital. Com 30% do voto, presume-se influência significativa, e a investida é coligada.","Na hora de calcular o ganho de equivalência, porém, o percentual é outro. O lucro pertence a todas as ações, ordinárias e preferenciais, então a conta usa a participação no capital total: 30% × metade = 15%. Se a investida lucrar R$ 1 milhão, o ganho é de R$ 150 mil: D Investimentos, C Receita de equivalência patrimonial."],
+cf:"Capital votante para classificar, capital total para calcular. E a destinação do lucro não importa: a equivalência incide sobre o lucro inteiro, antes de reservas e dividendos.",
+pt:["Classificar: capital votante","Calcular: capital total","Lucro inteiro, antes da destinação"],s:"CPC 18 (R2)",
+q:"O resultado de equivalência patrimonial é calculado sobre o percentual que a investidora detém do capital votante.",a:"E",w:"Usa o capital social total."},
+
+{id:"n11",m:"cont",d:"Aula 23 · CPC 18",f:"lado",g:"cpc18",ch:"Investimentos",h:"Mesmo dividendo, dois tratamentos: o que muda entre o método de custo e a equivalência",l:"Em um, o dividendo é a própria receita; no outro, só reduz o investimento",
+p:["A comprou ações de B por R$ 100 mil em janeiro. B lucrou R$ 50 mil no ano e, em dezembro, declarou R$ 20 mil de dividendos. O resultado de A depende do método.","Com 10% de B, sem influência, A usa o método de custo: não registra o lucro, e os R$ 2 mil de dividendos viram receita. Com 30%, como coligada, A usa a equivalência: reconhece R$ 15 mil de ganho, e os R$ 6 mil de dividendos só reduzem o investimento, que fecha em R$ 109 mil."],
+tb:{h:["","Método de custo","Equivalência (MEP)"],r:[["Lucro da investida","Nada é registrado","D Investimentos / C Receita de equivalência"],["Dividendos","Receita de dividendos","D Dividendos a receber / C Investimentos"],["Dividendo até 6 meses da compra","Reduz o investimento","Sempre reduz o investimento"],["Efeito na DRE","O dividendo é o resultado","Só o ganho ou a perda de equivalência"]]},
+cf:"Na equivalência, tratar o dividendo como receita contaria o mesmo lucro duas vezes: ele já entrou pela equivalência.",
+pt:["Custo: dividendo é receita","MEP: dividendo reduz o investimento","Custo, até 6 meses: reduz o investimento"],s:"CPC 18 (R2); Aula 23 do seu material",
+q:"Na equivalência patrimonial, os dividendos declarados pela investida são reconhecidos como receita da investidora.",a:"E",w:"Reduzem o investimento."},
+
+{id:"n12",m:"cont",d:"Aula 23 · CPC 18",f:"caso",g:"cpc18",ch:"Passivo a descoberto",h:"Investida afunda no prejuízo e a controladora termina com dívida no balanço; veja a conta da FGV",l:"Questão do TCE-RR (2025) cobrou a provisão para passivo a descoberto",
+p:["A Cia X tem 90% da Cia Y, com investimento de R$ 18 mil no fim de 2022. Y teve prejuízo de R$ 15 mil em 2023 e de R$ 10 mil em 2024, e seu patrimônio líquido ficou negativo em R$ 5 mil.","Em 2023, X reconhece 90% de R$ 15 mil, R$ 13.500, e o investimento cai para R$ 4.500. Em 2024, a parte de X seria R$ 9 mil, mas a perda de equivalência só vai até zerar o ativo: R$ 4.500. Como X é controladora, o excesso vai para o passivo como provisão para passivo a descoberto. A FGV considerou R$ 5 mil, o PL negativo integral de Y."],
+cf:"A despesa de equivalência nunca passa do saldo do investimento. Sem obrigação de cobrir a investida, e fora do caso da controladora no balanço individual, a perda excedente não é reconhecida. Parte da doutrina defende provisão proporcional (90% × R$ 5 mil), mas a FGV adotou o valor integral.",
+pt:["Perda vai até zerar o investimento","Excesso vira provisão se houver obrigação","FGV: PL negativo integral"],s:"CPC 18 (R2), itens 38 e 39; ICPC 09",
+q:"A despesa de equivalência patrimonial pode superar o saldo do investimento registrado no ativo.",a:"E",w:"Vai só até zerar; o excesso, se houver obrigação, é provisão no passivo."},
+
+{id:"n13",m:"trib",d:"Princípios tributários",f:"lista",g:"princ",ch:"Anterioridade 📅",h:"Aumento de imposto vale quando? Os três grupos de exceção que resolvem a questão",l:"O padrão do seu resumo: empresariais, pessoais e emergenciais",
+p:["A regra é dupla: o tributo só pode ser cobrado no exercício seguinte ao da lei que o instituiu ou aumentou (anterioridade anual) e 90 dias depois dela (noventena). As exceções formam três grupos fáceis de lembrar:"],
+ls:["<b>Escapam só da anual (empresariais):</b> IPI, contribuições sociais, CIDE-Combustíveis e ICMS monofásico sobre combustíveis. Respeitam os 90 dias.","<b>Escapam só da noventena (pessoais):</b> Imposto de Renda e a fixação da base de cálculo do IPVA e do IPTU. Respeitam o exercício seguinte.","<b>Escapam das duas (emergenciais):</b> II, IE, IOF, imposto extraordinário de guerra e empréstimo compulsório de guerra ou calamidade."],
+p2:"Na prática: um aumento de IR publicado em 31 de dezembro vale em 1º de janeiro. Um aumento de IPI publicado em janeiro só vale 90 dias depois, mesmo dentro do ano.",
+cf:"O empréstimo compulsório para investimento público urgente não escapa: respeita as anterioridades. Só o de guerra externa ou calamidade é exceção às duas.",
+pt:["IPI e contribuições: só noventena","IR e base de IPVA e IPTU: só anual","II, IE, IOF, IEG e EC de guerra: nenhuma"],s:"CF, arts. 148, 150, III, b e c, e §1º, 155, §4º, IV, c, 177, §4º, e 195, §6º",
+q:"A majoração do Imposto de Renda deve respeitar a anterioridade nonagesimal.",a:"E",w:"O IR é exceção à noventena."},
+
+{id:"n14",m:"trib",d:"Imunidades Tributárias",f:"entenda",g:"imun",ch:"Imunidades",h:"Prefeitura cobra taxa de lixo de prédio da União, e a cobrança é válida; entenda",l:"A imunidade recíproca protege contra impostos, não contra taxas",
+p:["Um município instituiu taxa de coleta domiciliar de lixo e cobrou também das repartições federais e estaduais em seu território. A União alegou imunidade, sem sucesso.","A imunidade recíproca impede que os entes cobrem impostos sobre patrimônio, renda ou serviços uns dos outros (CF, art. 150, VI, a). Taxas e contribuições ficam de fora. A proteção se estende a autarquias e fundações públicas, quanto às finalidades essenciais, e, desde a EC 132/2023, à empresa pública prestadora de serviço postal."],
+cf:"Estatal que atua em livre concorrência e distribui lucros não tem imunidade. Sociedade de economia mista com ações em bolsa também não (Tema 508). Já os Correios têm, inclusive nos serviços prestados sem monopólio (Tema 235).",
+j:"STF, Tema 508: sociedade de economia mista com ações negociadas em bolsa e voltada à remuneração de seus acionistas não está abrangida pela imunidade recíproca. Tema 235: os serviços dos Correios, inclusive os não prestados em monopólio, estão abrangidos pela imunidade.",
+pt:["Só impostos, nunca taxas","Autarquias: ligadas à finalidade","Correios dentro, estatal com ações em bolsa fora"],s:"CF, art. 150, VI, a, e §2º",
+q:"A imunidade recíproca impede o município de cobrar taxa de coleta de lixo das repartições federais em seu território.",a:"E",w:"A imunidade alcança só impostos."},
+
+{id:"n15",m:"trib",d:"Imunidades Tributárias",f:"caso",ill:1,g:"imun",ch:"Imunidades 📚",h:"Livraria vende só livros imunes e mesmo assim paga Imposto de Renda; entenda",l:"A imunidade protege o objeto, não quem vende",
+p:["Uma livraria de bairro vende apenas livros. Não paga ICMS na venda, a editora não paga IPI na impressão e os títulos estrangeiros entram sem Imposto de Importação. Mesmo assim, a livraria recolhe IR sobre o lucro e IPTU sobre a loja.","É que a imunidade de livros, jornais, periódicos e papel destinado à impressão é objetiva: alcança os tributos que incidem sobre o produto, e não a pessoa que o comercializa (CF, art. 150, VI, d)."],
+cf:"E-book e leitor de livro eletrônico também são imunes, mesmo com funções acessórias (SV 57). A renda da editora e da livraria, não.",
+j:"STF, Súmula Vinculante 57: a imunidade do art. 150, VI, d, aplica-se à importação e comercialização de livros eletrônicos e dos suportes exclusivamente utilizados para fixá-los, como leitores de livros eletrônicos, ainda que possuam funcionalidades acessórias.",
+pt:["Imunidade objetiva: protege o livro","Livraria paga IR e IPTU","E-book e e-reader também são imunes"],s:"CF, art. 150, VI, d",
+q:"A imunidade dos livros afasta a incidência do Imposto de Renda sobre o lucro da livraria.",a:"E",w:"A imunidade é objetiva e não alcança a renda de quem vende."},
+
+{id:"n16",m:"trib",d:"Crédito tributário",f:"lado",g:"cred",ch:"Crédito tributário 🧾",h:"Suspende, exclui ou extingue? O quadro atualizado com as novidades da LC 236/2026",l:"Lei complementar deste ano criou novas hipóteses de suspensão e de extinção do crédito",
+p:["As três palavras aparecem juntas nas provas, e a banca troca uma pela outra. A diferença está no que acontece com o crédito: na suspensão, a cobrança fica parada, mas o crédito continua existindo; na exclusão, ele nem chega a ser constituído; na extinção, ele deixa de existir."],
+tb:{h:["","Suspensão","Exclusão","Extinção"],r:[["Artigo do CTN","151","175","156"],["Efeito","Cobrança fica parada","Crédito não é constituído","Crédito deixa de existir"],["Hipóteses","Moratória, depósito integral, impugnações e recursos, liminar em MS, liminar ou tutela em outras ações, parcelamento e, desde a LC 236/2026, arbitragem tributária, transação proposta e aceita, acordo de mediação e seguro garantia ou fiança aceitos na execução","Isenção e anistia","Pagamento, compensação, transação, remissão, prescrição, decadência, conversão de depósito em renda, consignação, decisões definitivas, dação de imóveis e, desde a LC 236/2026, sentença arbitral favorável e cumprimento do acordo de mediação"],["Obrigações acessórias","Continuam","Continuam","Não se aplica"]]},
+cf:"Compensação extingue, não suspende. Dação em pagamento só com bens imóveis. O depósito só suspende se for integral e em dinheiro (Súmula 112 do STJ). E atenção às questões antigas: com a LC 236/2026, o art. 151 passou de seis para dez incisos, e o mnemônico MODERECOPA ficou incompleto.",
+j:"STJ, Súmula 112: o depósito somente suspende a exigibilidade do crédito tributário se for integral e em dinheiro.",
+pt:["Suspensão: agora são 10 hipóteses (LC 236/2026)","Exclusão: isenção e anistia","Extinção: dação só com imóvel"],s:"CTN, arts. 151, 156 e 175",
+q:"A compensação é hipótese de suspensão da exigibilidade do crédito tributário.",a:"E",w:"Compensação extingue o crédito (art. 156, II)."},
+
+{id:"n17",m:"trib",d:"Crédito tributário",f:"entenda",g:"cred",ch:"Lançamento por homologação",h:"Empresa declara o ICMS e não paga: o fisco nem precisa lançar para cobrar; entenda",l:"A declaração já constitui o crédito; sem ela, vale outra regra de decadência",
+p:["Uma indústria entrega a declaração do ICMS de março, informa R$ 40 mil de imposto e não paga. Para o STJ, a declaração já constitui o crédito tributário: o fisco pode inscrever em dívida ativa e cobrar, sem lançamento de ofício. A partir daí não se fala mais em decadência, e sim em prescrição, contada do vencimento ou da entrega da declaração, o que vier por último.","Se a empresa não tivesse declarado nada, o fisco teria de lançar, e a decadência seguiria a regra geral: 5 anos a partir do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido feito. Se tivesse declarado e pago corretamente, a homologação ocorreria em 5 anos contados do fato gerador."],
+cf:"Declarou e pagou a menos, sem dolo, fraude ou simulação? A diferença decai em 5 anos contados do fato gerador (art. 150, §4º). Com dolo, fraude ou simulação, vale a regra geral do art. 173, I.",
+j:"STJ, Súmula 436: a entrega de declaração pelo contribuinte reconhecendo débito fiscal constitui o crédito tributário, dispensada qualquer outra providência por parte do fisco. Súmula 555: quando não houver declaração do débito, o prazo decadencial conta-se exclusivamente na forma do art. 173, I, do CTN.",
+pt:["Declarou: crédito constituído","Não declarou: art. 173, I","Pagou certo: 5 anos do fato gerador"],s:"CTN, arts. 150, §4º, 173, I, e 174",
+q:"Declarado o débito e não pago, o fisco ainda precisa lançar de ofício para constituir o crédito tributário.",a:"E",w:"A declaração já constitui o crédito (Súmula 436)."},
+
+{id:"n18",m:"cons",f:"caso",ill:1,g:"nac",ch:"Nacionalidade 🇧🇷",h:"Brasileira vira cidadã italiana e não perde mais a nacionalidade; entenda o que mudou",l:"Emenda de 2023 acabou com a perda por aquisição de outra nacionalidade",
+p:["Marina, nascida em Curitiba, conseguiu a cidadania italiana em 2024. Antes da Emenda Constitucional 131/2023, adquirir outra nacionalidade podia levar à perda da brasileira, salvo exceções como o reconhecimento de nacionalidade originária pela lei estrangeira. Hoje isso não acontece mais.","Pela nova redação do art. 12, §4º, o brasileiro só perde a nacionalidade em dois casos: cancelamento da naturalização por sentença judicial, por fraude no processo ou atentado contra a ordem constitucional e o Estado Democrático, ou pedido expresso de perda, feito perante autoridade brasileira, ressalvadas as situações que gerem apatridia."],
+cf:"Quem renunciou pode readquirir a nacionalidade originária, nos termos da lei (art. 12, §5º). E o cancelamento por sentença só atinge o naturalizado, nunca o nato.",
+pt:["Outra nacionalidade não gera mais perda","Perda: cancelamento da naturalização ou pedido expresso","Quem renunciou pode readquirir"],s:"CF, art. 12, §§4º e 5º (EC 131/2023)",
+q:"Após a EC 131/2023, a aquisição de outra nacionalidade não gera, por si só, a perda da nacionalidade brasileira.",a:"C",w:"A hipótese foi retirada pela emenda."},
+
+{id:"n19",m:"cons",f:"lado",g:"cong",ch:"CPI 🔎",h:"O que uma CPI pode e o que não pode fazer, segundo o STF",l:"Quebra de sigilo é permitida; grampo, busca na casa e prisão dependem de juiz",
+p:["As CPIs têm poderes de investigação próprios das autoridades judiciais (CF, art. 58, §3º), mas o STF separa o que elas decidem sozinhas do que exige ordem judicial, a chamada reserva de jurisdição."],
+tb:{h:["Pode","Não pode"],r:[["Quebrar sigilo bancário, fiscal e de dados telefônicos, com decisão fundamentada","Determinar interceptação telefônica"],["Ouvir testemunhas e investigados","Decretar busca e apreensão domiciliar"],["Requisitar documentos e informações","Decretar prisão, salvo em flagrante"]]},
+p2:"Para ser criada, a CPI exige requerimento de um terço dos membros da Casa, fato determinado e prazo certo. Suas conclusões vão ao Ministério Público, que promove a responsabilização civil ou criminal.",
+cf:"Sigilo de dados telefônicos (o registro das ligações) é diferente de interceptação (ouvir a conversa). A CPI pode o primeiro, não o segundo.",
+j:"STF, MS 23.452: a CPI pode quebrar sigilos bancário, fiscal e de dados telefônicos por decisão fundamentada, mas não pode praticar atos sujeitos à reserva de jurisdição, como interceptação telefônica, busca domiciliar e prisão fora do flagrante.",
+pt:["Quebra de sigilo: pode","Grampo, busca e prisão: não","Criação: 1/3, fato determinado, prazo certo"],s:"CF, art. 58, §3º",
+q:"A CPI pode determinar a interceptação telefônica de investigado, desde que em decisão fundamentada.",a:"E",w:"Interceptação é reserva de jurisdição."},
+
+{id:"n20",m:"ti",f:"entenda",g:"sql",ch:"SQL 💻",h:"Por que o COUNT não funciona no WHERE e só no HAVING; entenda a ordem do SELECT",l:"O banco filtra as linhas antes de agrupar, e só depois filtra os grupos",
+p:["Imagine a tabela de autos de infração, com uma linha por auto. Você quer os contribuintes com mais de três autos. A tentação é escrever <code>WHERE COUNT(*) &gt; 3</code>, e o banco devolve erro.","O motivo é a ordem lógica de execução: primeiro o FROM, depois o WHERE filtra linha a linha, depois o GROUP BY agrupa e só então o HAVING filtra os grupos. Na fase do WHERE ainda não existe contagem. O certo é <code>SELECT contribuinte, COUNT(*) FROM autos GROUP BY contribuinte HAVING COUNT(*) &gt; 3</code>."],
+cf:"WHERE e HAVING podem aparecer juntos: <code>WHERE ano = 2025</code> filtra as linhas antes, <code>HAVING COUNT(*) &gt; 3</code> filtra os grupos depois.",
+pt:["WHERE filtra linhas","HAVING filtra grupos","Agregação só no HAVING"],s:"SQL",
+q:"Condições com funções de agregação, como COUNT, devem ser escritas na cláusula HAVING.",a:"C",w:"WHERE não aceita funções de agregação."}
+];
+const U={ctn:"https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm",cf:"https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",lic:"https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm",rCred:"https://docs.google.com/document/d/1r79g1WS5vzNRQ-WvhcakIS9mjiQLpUit6agqMfF3Jlk/edit",rErr:"https://docs.google.com/document/d/1qV_HMyG2jzXIe3m5rHdW6ZMmBb2N3sTvEYFMPMKJODU/edit",rResp:"https://docs.google.com/document/d/1Y4aTzH6eWNLWVooeVdnkCwqBuKOufGqKYAA7JGR3ToA/edit",rLic:"https://docs.google.com/document/d/1Ntjh2mEeMSchRp_tVW48csRq148TBHifsjz8mJgRMWM/edit",rA23:"https://drive.google.com/file/d/1EMUfpqBZNwRP3oyuxJMxlf5AULVkEjEr/view",rImun:"https://docs.google.com/document/d/1iTsgxty8nx1gjNEjhSoOWh6KZbZyvW9DJO8rVfaUY7M/edit",rPrinc:"https://docs.google.com/document/d/1DD3pnn9a4pJ98EJwyeHp8XwTtnX9l2XGn-byfsZbMys/edit"};
+const EV={
+n1:[["L","CTN, art. 174, caput e §1º, IV","A ação para a cobrança do crédito tributário prescreve em cinco anos, contados da data da sua constituição definitiva. § 1º A prescrição se interrompe: [...] IV – por qualquer ato inequívoco ainda que extrajudicial, que importe em reconhecimento do débito pelo devedor.",U.ctn],["L","CTN, art. 151, VI","Suspendem a exigibilidade do crédito tributário: [...] VI – o parcelamento.",U.ctn],["R","Seu resumo: Crédito tributário","O pedido de parcelamento INTERROMPE o prazo de prescrição. A concessão do parcelamento SUSPENDE a exigibilidade do crédito tributário. [...] O parcelamento de ofício não suspende o prazo prescricional da dívida, pois não houve confissão da dívida por parte do contribuinte.",U.rCred]],
+n2:[["L","CTN, art. 135, caput e III","São pessoalmente responsáveis pelos créditos correspondentes a obrigações tributárias resultantes de atos praticados com excesso de poderes ou infração de lei, contrato social ou estatutos: [...] III – os diretores, gerentes ou representantes de pessoas jurídicas de direito privado.",U.ctn],["R","Seu resumo: Responsabilidade tributária","Art. 135. São pessoalmente responsáveis [...] III – os diretores, gerentes ou representantes de pessoas jurídicas de direito privado.",U.rResp]],
+n3:[["L","CTN, art. 133, caput, I e II","A pessoa natural ou jurídica de direito privado que adquirir de outra, por qualquer título, fundo de comércio ou estabelecimento comercial, industrial ou profissional, e continuar a respectiva exploração, sob a mesma ou outra razão social ou sob firma ou nome individual, responde pelos tributos, relativos ao fundo ou estabelecimento adquirido, devidos até à data do ato: I – integralmente, se o alienante cessar a exploração do comércio, indústria ou atividade; II – subsidiariamente com o alienante, se este prosseguir na exploração ou iniciar dentro de seis meses a contar da data da alienação, nova atividade no mesmo ou em outro ramo de comércio, indústria ou profissão.",U.ctn],["R","Seu caderno de erros","Questão #3093557, FGV, 2024, Auditor Fiscal do Tesouro Municipal (Pref. Nova Iguaçu), registrada no caderno.",U.rErr]],
+n4:[["L","CTN, art. 136","Salvo disposição de lei em contrário, a responsabilidade por infrações da legislação tributária independe da intenção do agente ou do responsável e da efetividade, natureza e extensão dos efeitos do ato.",U.ctn],["R","Seu resumo: Responsabilidade tributária","Art. 137. A responsabilidade é pessoal ao agente: I - quanto às infrações conceituadas por lei como crimes ou contravenções, salvo quando praticadas no exercício regular de administração, mandato, função, cargo ou emprego, ou no cumprimento de ordem expressa emitida por quem de direito;",U.rResp],["R","Seu caderno de erros","Questão #1125594, Cebraspe, 2020, Auditor Fiscal da Receita do DF (Sefaz-DF).",U.rErr]],
+n5:[["L","CF, art. 150, §2º","A vedação do inciso VI, “a”, é extensiva às autarquias e às fundações instituídas e mantidas pelo poder público e à empresa pública prestadora de serviço postal, no que se refere ao patrimônio, à renda e aos serviços vinculados a suas finalidades essenciais ou às delas decorrentes.",U.cf],["L","CF, art. 150, §3º","As vedações do inciso VI, “a”, e do parágrafo anterior não se aplicam ao patrimônio, à renda e aos serviços, relacionados com exploração de atividades econômicas regidas pelas normas aplicáveis a empreendimentos privados, ou em que haja contraprestação ou pagamento de preços ou tarifas pelo usuário, nem exonera o promitente comprador da obrigação de pagar imposto relativamente ao bem imóvel.",U.cf],["R","Seu caderno de erros","Agora para justificar o item E: a CF diz que as autarquias receberam imunidade sobre o seu patrimônio e renda DESDE QUE (condição). A questão não informou essa condição, logo não posso inferir isso.",U.rErr]],
+n6:[["L","CTN, art. 210","Os prazos fixados nesta Lei ou legislação tributária serão contínuos, excluindo-se na sua contagem o dia de início e incluindo-se o de vencimento. Parágrafo único. Os prazos só se iniciam ou vencem em dia de expediente normal na repartição em que corra o processo ou deva ser praticado o ato.",U.ctn],["R","Seu caderno de erros","exclui dia de início; prazo só se inicia em dia normal de expediente; prazo corrido (mesmo em dias não úteis); se vencer em dia não útil, passa para o dia seguinte",U.rErr]],
+n7:[["L","Lei 14.133/2021, art. 74, caput e V","É inexigível a licitação quando inviável a competição, em especial nos casos de: [...] V – aquisição ou locação de imóvel cujas características de instalações e de localização tornem necessária sua escolha.",U.lic],["L","Lei 14.133/2021, art. 75, caput","É dispensável a licitação: [...]",U.lic],["R","Seu resumo: Licitações","Licitação Inexigível: há inviabilidade de competição [...] Exemplo: locação de imóvel cujas características de instalações e de localização tornem necessária sua escolha (ou seja, exclusivo). Dispensa de licitação: a licitação não é obrigatória; situação prevista em lei; dá pra ter competição.",U.rLic]],
+n8:[["L","Lei 14.133/2021, art. 8º, caput","A licitação será conduzida por agente de contratação, pessoa designada pela autoridade competente, entre servidores efetivos ou empregados públicos dos quadros permanentes da Administração Pública [...]",U.lic],["L","Lei 14.133/2021, art. 7º, I","[...] sejam, preferencialmente, servidor efetivo ou empregado público dos quadros permanentes da Administração Pública;",U.lic],["L","Lei 14.133/2021, art. 9º, I, b","[...] estabeleçam preferências ou distinções em razão da naturalidade, da sede ou do domicílio dos licitantes;",U.lic],["L","Lei 14.133/2021, art. 29, parágrafo único","O pregão não se aplica às contratações de serviços técnicos especializados de natureza predominantemente intelectual e de obras e serviços de engenharia, exceto os serviços de engenharia de que trata a alínea “a” do inciso XXI do caput do art. 6º desta Lei.",U.lic],["R","Seu resumo: Licitações","§ 1º A alienação de bens imóveis da Administração Pública cuja aquisição tenha sido derivada de procedimentos judiciais ou de dação em pagamento dispensará autorização legislativa e exigirá apenas avaliação prévia e licitação na modalidade leilão.",U.rLic]],
+n9:[["R","Seu material: Aula 23 · CPC 18","≥ 20% do poder de voto: presume-se que TEM influência, salvo se ficar claramente demonstrado o contrário. < 20%: presume-se que NÃO TEM, salvo se a influência for claramente demonstrada. [...] Conselho fiscal não está na lista (a lista fala em conselho de administração ou diretoria).",U.rA23],["R","Seu material: questão 1 (FGV/Perito/CFC/2025)","Resposta: C. Com 18% presume-se que não há influência, mas a presunção é relativa e cai diante de 3 indícios do item 6 (conselho, políticas, informação técnica essencial). Logo, Delta é coligada → MEP.",U.rA23]],
+n10:[["R","Seu material: Aula 23 · CPC 18","Para saber se é coligada/controlada, olhe o capital votante. Para calcular o GEP/PEP, use o percentual sobre o capital social total (ações ordinárias + preferenciais), porque o lucro pertence a todas as ações. Ex.: 30% das ações ordinárias e 0% das preferenciais, sendo ações ordinárias = metade do capital → é coligada (pois tem 30% do voto), mas o GEP usa 15% (30% × ½).",U.rA23]],
+n11:[["R","Seu material: Aula 23 · CPC 18","Custo (10%): lucro → nada. Dividendos → D Div. a receber 2.000 / C Receita de dividendos 2.000. [...] MEP (30%): lucro → D Investimentos 15.000 / C Receita de EP 15.000. Dividendos → D Div. a receber 6.000 / C Investimentos 6.000. Saldo: 100.000 + 15.000 − 6.000 = R$ 109.000.",U.rA23],["R","Seu material: cola de bolso","Dividendos — Custo: receita (exceto até 6 meses da aquisição → reduz o investimento). MEP: D Caixa/Div. a receber, C Investimentos.",U.rA23]],
+n12:[["R","Seu material: Aula 23 · exemplo FGV/TCE-RR/2025","2024: PL de Y (5.000); parte de X no prejuízo 9.000 → só 4.500 cabem no investimento; investimento zero; provisão no passivo 5.000 (gabarito da FGV). [...] Polêmica: parte da doutrina diz que a provisão deveria ser proporcional à participação: 90% × 5.000 = R$ 4.500. A FGV adotou o passivo a descoberto integral.",U.rA23]],
+n13:[["L","CF, art. 150, §1º","A vedação do inciso III, b, não se aplica aos tributos previstos nos arts. 148, I, 153, I, II, IV e V; e 154, II; e a vedação do inciso III, c, não se aplica aos tributos previstos nos arts. 148, I, 153, I, II, III e V; e 154, II, nem à fixação da base de cálculo dos impostos previstos nos arts. 155, III, e 156, I.",U.cf],["R","Seu resumo: Princípios tributários","Exceção apenas à Anual (+Empresariais): IPI, Contribuições Sociais, CIDE-Combustível e ICMS monofásico de combustíveis. Exceção apenas à Noventena (+Pessoais): Imposto de Renda e Bases de Cálculo do IPVA e do IPTU. Exceção a ambas: II, IE, IOF, IEG e EC (Empréstimo Compulsório por guerra/calamidade).",U.rPrinc]],
+n14:[["L","CF, art. 150, VI, a, e §2º","[é vedado instituir impostos sobre] a) patrimônio, renda ou serviços, uns dos outros; [...] § 2º A vedação do inciso VI, “a”, é extensiva às autarquias e às fundações instituídas e mantidas pelo poder público e à empresa pública prestadora de serviço postal [...]",U.cf],["R","Seu resumo: Imunidades Tributárias","A imunidade recíproca somente se aplica aos impostos, não alcançando as contribuições nem as taxas. Desse modo, não existe vedação, por exemplo, para que os Municípios, ao instituírem taxa pela coleta domiciliar de lixo, exijam-na, inclusive, pelo serviço prestado às repartições públicas federais e estaduais localizadas em seu território.",U.rImun]],
+n15:[["L","CF, art. 150, VI, d","[é vedado instituir impostos sobre] d) livros, jornais, periódicos e o papel destinado a sua impressão.",U.cf],["R","Seu resumo: Imunidades Tributárias","Como o objeto livro é imune, não se cobra ICMS quando este sai do estabelecimento comercial, nem IPI quando sai da indústria, nem II quando é estrangeiro e ingressa no território nacional; entretanto, como o sujeito livraria não é imune, deve pagar IR pelos rendimentos que obtém com a venda dos livros, bem como o IPTU com relação ao imóvel de que é proprietária.",U.rImun]],
+n16:[["L","CTN, art. 151 (redação da LC 236/2026)","Suspendem a exigibilidade do crédito tributário: I – moratória; II – o depósito do seu montante integral; III – as impugnações, os recursos e a manifestação de inconformidade [...]; IV – a concessão de medida liminar em mandado de segurança; V – a concessão de medida liminar ou de tutela provisória, em outras espécies de ação judicial; VI – o parcelamento; VII – a instituição da arbitragem especial tributária e aduaneira [...]; VIII – a proposta de transação aceita pela administração [...]; IX – o acordo decorrente de mediação, até a sua eventual dissolução [...]; X – a aceitação, pelo credor, [...] de apólice de seguro garantia ou de carta de fiança bancária oferecidas em execução fiscal [...]",U.ctn],["L","CTN, art. 156, XI a XIII","XI – a dação em pagamento em bens imóveis, na forma e condições estabelecidas em lei; XII – a sentença arbitral, proferida no âmbito da arbitragem especial tributária e aduaneira, favorável ao sujeito passivo transitada em julgado; XIII – o cumprimento do acordo de mediação.",U.ctn],["L","CTN, art. 175, caput","Excluem o crédito tributário: I – a isenção; II – a anistia.",U.ctn]],
+n17:[["L","CTN, art. 150, §4º","Se a lei não fixar prazo a homologação, será ele de cinco anos, a contar da ocorrência do fato gerador; expirado esse prazo sem que a Fazenda Pública se tenha pronunciado, considera-se homologado o lançamento e definitivamente extinto o crédito, salvo se comprovada a ocorrência de dolo, fraude ou simulação.",U.ctn],["L","CTN, art. 173, I","O direito de a Fazenda Pública constituir o crédito tributário extingue-se após 5 (cinco) anos, contados: I – do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado;",U.ctn],["R","Seu resumo: Crédito tributário","Se declarou tudo certinho: prazo de 5 anos, contados do fato gerador. Se houve algum dolo ou não declarou: prazo de 5 anos, contados do dia seguinte ao qual poderia ter sido lançado. Se declarou a menor: a parte que não declarou conta a decadência a partir do fato gerador.",U.rCred]],
+n18:[["L","CF, art. 12, §§4º e 5º (EC 131/2023)","§ 4º Será declarada a perda da nacionalidade do brasileiro que: I – tiver cancelada sua naturalização, por sentença judicial, em virtude de fraude relacionada ao processo de naturalização ou de atentado contra a ordem constitucional e o Estado Democrático; II – fizer pedido expresso de perda da nacionalidade brasileira perante autoridade brasileira competente, ressalvadas situações que acarretem apatridia. § 5º A renúncia da nacionalidade, nos termos do inciso II do § 4º deste artigo, não impede o interessado de readquirir sua nacionalidade brasileira originária, nos termos da lei.",U.cf]],
+n19:[["L","CF, art. 58, §3º","As comissões parlamentares de inquérito, que terão poderes de investigação próprios das autoridades judiciais, além de outros previstos nos regimentos das respectivas Casas, serão criadas pela Câmara dos Deputados e pelo Senado Federal, em conjunto ou separadamente, mediante requerimento de um terço de seus membros, para a apuração de fato determinado e por prazo certo, sendo suas conclusões, se for o caso, encaminhadas ao Ministério Público, para que promova a responsabilidade civil ou criminal dos infratores.",U.cf]],
+n20:[["T","Ordem lógica de execução do SELECT","FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. Funções de agregação (COUNT, SUM, AVG…) só existem depois do GROUP BY, por isso não podem ser usadas no WHERE. Sem fonte legal: é conhecimento técnico de SQL.",""]]
+};
+S.forEach(s=>{s.ev=EV[s.id]||[]});
+
+const FMT={caso:"Caso",entenda:"Entenda",lista:"Lista",lado:"Lado a lado",prova:"Caiu na prova"};
+
+const K="netfisco-v1";
+let st={r:{},a:{}};
+try{const x=JSON.parse(localStorage.getItem(K)||localStorage.getItem("babado-edital-v1")||"null");if(x&&x.r&&x.a)st=x}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+
+const now=new Date();
+const day=now.toISOString().slice(0,10);
+let seed=[...day].reduce((h,c)=>(h*31+c.charCodeAt(0))%2147483647,7)||1;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const order=S.map(s=>({s,k:rnd()})).sort((a,b)=>a.k-b.k).map(o=>o.s);
+const hsh=(t)=>[...t].reduce((h,c)=>(h*33+c.charCodeAt(0))%9973,5);
+order.forEach((s,i)=>s.ago=i<6?`Há ${3+i*9} minutos`:(i<20?`Há ${Math.floor(i/3)} horas`:"Ontem"));
+
+document.getElementById("dt").textContent=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+document.getElementById("strip").innerHTML=Object.values(M).map(x=>`<span style="background:${x.c}"></span>`).join("");
+
+let filt="all",cur=null;
+
+const P=[["#f6b26b","#fde3c3","#c27a3a"],["#8fc1ec","#dcefff","#4f86b8"],["#f19a9a","#ffd9c7","#a95a6a"]];
+const draw=(s)=>{
+const v=hsh(s.id),pal=P[v%3],dx=(v%5)*6-12,c=M[s.m].c,u="g"+s.id;
+let g=`<defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs>`;
+if(s.m==="cons"){
+g+=`<rect width="320" height="180" fill="url(#${u})"/><circle cx="${250+dx}" cy="52" r="20" fill="#fff6dc" opacity=".85"/>
+<rect y="118" width="320" height="62" fill="#5c7a4a"/><rect y="132" width="320" height="48" fill="#7fa7c4"/><rect y="132" width="320" height="6" fill="#ffffff" opacity=".35"/>
+<g transform="translate(${dx},0)"><rect x="70" y="112" width="180" height="10" fill="#e9e6dd"/><rect x="70" y="122" width="180" height="6" fill="#b8b2a3"/>
+<rect x="146" y="30" width="12" height="82" fill="#efece4"/><rect x="162" y="30" width="12" height="82" fill="#d8d3c6"/><rect x="146" y="58" width="28" height="5" fill="#cfc9ba"/>
+<path d="M86 112 A30 18 0 0 1 134 112 Z" fill="#f2efe8" transform="translate(0,-14) scale(1,1)"/><path d="M80 98 Q110 76 140 98 Z" fill="#efece4"/><rect x="80" y="98" width="60" height="14" fill="#e2ded3"/>
+<path d="M184 96 Q214 120 244 96 Z" fill="#efece4"/><rect x="206" y="98" width="16" height="14" fill="#d8d3c6"/></g>
+<g transform="translate(${dx},0)" opacity=".35"><rect x="146" y="138" width="12" height="30" fill="#efece4"/><rect x="162" y="138" width="12" height="30" fill="#d8d3c6"/></g>`;}
+if(s.m==="cont"){
+g+=`<rect width="320" height="180" fill="#e9e4da"/><rect x="${18+dx}" y="18" width="96" height="70" fill="url(#${u})"/><rect x="${18+dx}" y="18" width="96" height="70" fill="none" stroke="#fff" stroke-width="5"/>
+${[0,1,2,3,4].map(i=>`<rect x="${26+dx+i*18}" y="${50-((v+i*7)%5)*6}" width="12" height="${38+((v+i*7)%5)*6}" fill="#7c8da3" opacity=".55"/>`).join("")}
+<rect y="122" width="320" height="58" fill="#6d4a33"/><rect y="122" width="320" height="6" fill="#8a6145"/>
+<rect x="${150+dx}" y="40" width="130" height="78" rx="4" fill="#23262b"/><rect x="${156+dx}" y="46" width="118" height="64" fill="#fbfbfb"/>
+${[0,1,2,3,4,5].map(i=>`<rect x="${164+dx+i*18}" y="${100-(14+((v*3+i*11)%5)*8)}" width="11" height="${14+((v*3+i*11)%5)*8}" fill="${c}"/>`).join("")}
+<rect x="${206+dx}" y="118" width="18" height="8" fill="#23262b"/><rect x="${190+dx}" y="124" width="50" height="4" fill="#3a3d42"/>
+<rect x="${40+dx}" y="132" width="70" height="40" fill="#fff" transform="rotate(-6 ${75+dx} 152)"/>${[0,1,2,3].map(i=>`<rect x="${48+dx}" y="${140+i*8}" width="${50-i*6}" height="2" fill="#9aa3ad" transform="rotate(-6 ${75+dx} 152)"/>`).join("")}
+<rect x="${120+dx}" y="134" width="28" height="38" rx="3" fill="#3b3f45"/><rect x="${124+dx}" y="138" width="20" height="8" fill="#b9d8b0"/>
+<rect x="${256+dx}" y="132" width="20" height="24" rx="3" fill="#fff"/><path d="M${276+dx} 138 q8 4 0 12" fill="none" stroke="#fff" stroke-width="3"/>`;}
+if(s.m==="trib"){
+g+=`<rect width="320" height="180" fill="#7a5238"/><rect width="320" height="180" fill="url(#${u})" opacity=".18"/>
+<g transform="translate(${dx},0)"><rect x="60" y="22" width="120" height="150" fill="#fff" transform="rotate(-8 120 97)"/><rect x="74" y="16" width="120" height="150" fill="#fafafa" transform="rotate(3 134 91)"/>
+${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="88" y="${36+i*12}" width="${i%3===2?60:92}" height="3" fill="#b8bec6" transform="rotate(3 134 91)"/>`).join("")}
+<rect x="88" y="24" width="50" height="6" fill="${c}" transform="rotate(3 134 91)"/>
+<circle cx="150" cy="130" r="20" fill="none" stroke="${c}" stroke-width="4" opacity=".75"/><circle cx="150" cy="130" r="13" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/></g>
+${[0,1,2,3,4].map(i=>`<ellipse cx="${250+dx}" cy="${150-i*9}" rx="24" ry="8" fill="#b88a2e"/><ellipse cx="${250+dx}" cy="${147-i*9}" rx="24" ry="8" fill="#e3b54a"/>`).join("")}
+<rect x="${226+dx}" y="40" width="10" height="70" rx="3" fill="#2b2b2b" transform="rotate(28 231 75)"/><rect x="${226+dx}" y="40" width="10" height="12" fill="#c9c9c9" transform="rotate(28 231 75)"/>`;}
+if(s.m==="ti"){
+g+=`<rect width="320" height="180" fill="#111a2c"/><path d="M0 140 L320 140 L320 180 L0 180 Z" fill="#1b2740"/>
+${[0,1,2,3,4,5,6].map(i=>`<path d="M${i*60-40+dx} 180 L${140+i*7} 140" stroke="#2a3a5c" stroke-width="1"/>`).join("")}
+${[0,1,2,3].map(i=>{const x=20+i*76+dx;return `<rect x="${x}" y="22" width="60" height="118" fill="#1f2b45"/><rect x="${x}" y="22" width="60" height="118" fill="none" stroke="#33466e"/>${[0,1,2,3,4,5,6,7].map(j=>`<rect x="${x+6}" y="${30+j*13}" width="48" height="9" fill="#26355a"/><circle cx="${x+12}" cy="${34.5+j*13}" r="2" fill="${(i+j+v)%3?"#41e08b":"#5fb4ff"}"/><circle cx="${x+19}" cy="${34.5+j*13}" r="2" fill="${(i*j+v)%4?"#41e08b":"#ffb347"}"/>`).join("")}`}).join("")}
+<rect width="320" height="180" fill="${c}" opacity=".16"/>`;}
+if(s.m==="rlm"){
+g+=`<rect width="320" height="180" fill="#d9c7a7"/><rect x="${16+dx}" y="14" width="300" height="140" fill="#8a5a33"/><rect x="${24+dx}" y="22" width="284" height="124" fill="#264d3b"/>
+<rect x="${24+dx}" y="22" width="284" height="124" fill="url(#${u})" opacity=".06"/>
+<circle cx="${92+dx}" cy="78" r="26" fill="none" stroke="#f2f0e6" stroke-width="3"/><circle cx="${236+dx}" cy="78" r="26" fill="none" stroke="#f2f0e6" stroke-width="3"/>
+<text x="${92+dx}" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#f2f0e6">P</text><text x="${236+dx}" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#f2f0e6">Q</text>
+<path d="M${124+dx} 78 H${200+dx}" stroke="#f2f0e6" stroke-width="3"/><path d="M${194+dx} 70 L${206+dx} 78 L${194+dx} 86" fill="none" stroke="#f2f0e6" stroke-width="3"/>
+<text x="${164+dx}" y="130" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#f2f0e6" opacity=".8">~(P → Q) ≡ P ∧ ~Q</text>
+<rect x="${16+dx}" y="154" width="300" height="8" fill="#6e4628"/><rect x="${200+dx}" y="148" width="22" height="6" fill="#fff"/>`;}
+if(s.m==="port"){
+g+=`<rect width="320" height="180" fill="url(#${u})"/><rect y="110" width="320" height="70" fill="#8a6145"/>
+<g transform="translate(${dx},0)"><path d="M50 60 Q105 44 160 62 L160 158 Q105 140 50 156 Z" fill="#fbf8f1"/><path d="M160 62 Q215 44 270 60 L270 156 Q215 140 160 158 Z" fill="#f3efe5"/>
+<path d="M160 62 L160 158" stroke="#cfc6b4" stroke-width="2"/>
+${[0,1,2,3,4,5,6].map(i=>`<path d="M62 ${72+i*11} Q105 ${60+i*11} 148 ${74+i*11}" stroke="#b9b2a3" stroke-width="2" fill="none"/><path d="M172 ${74+i*11} Q215 ${60+i*11} 258 ${72+i*11}" stroke="#b9b2a3" stroke-width="2" fill="none"/>`).join("")}
+<rect x="196" y="96" width="9" height="78" rx="3" fill="${c}" transform="rotate(-38 200 135)"/><path d="M196 174 l4.5 10 l4.5 -10 z" fill="#333" transform="rotate(-38 200 135)"/></g>`;}
+if(s.m==="adm"){
+g+=`<rect width="320" height="180" fill="#5b4636"/><rect width="320" height="180" fill="url(#${u})" opacity=".15"/>
+<g transform="translate(${dx},0)"><rect x="70" y="14" width="150" height="160" fill="#fdfdfb" transform="rotate(-4 145 94)"/>
+<rect x="86" y="28" width="80" height="8" fill="${c}" transform="rotate(-4 145 94)"/>
+${[0,1,2,3,4,5,6,7].map(i=>`<rect x="86" y="${46+i*11}" width="${i%3===1?90:118}" height="3" fill="#b8bec6" transform="rotate(-4 145 94)"/>`).join("")}
+<path d="M98 150 q14 -14 24 0 t24 -2 t20 -6" fill="none" stroke="#1d3b8a" stroke-width="2.5" transform="rotate(-4 145 94)"/>
+<rect x="92" y="156" width="96" height="2" fill="#7a828c" transform="rotate(-4 145 94)"/></g>
+<rect x="${238+dx}" y="60" width="10" height="84" rx="3" fill="#1d1d1d" transform="rotate(32 243 102)"/><rect x="${238+dx}" y="60" width="10" height="16" fill="#d4af37" transform="rotate(32 243 102)"/>`;}
+return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustração: ${M[s.m].n}">${g}</svg>`;
+};
+
+const art=(s)=>{const v=hsh(s.id);const f=s.j&&v%2?["foto-tribunais.jpg"]:PH[s.m];if(f&&f.length){return `<img src="${f[v%f.length]}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:${[15,50,85][v%3]}% 50%;display:block">`}return draw(s)};
+const vis=()=>order.filter(s=>filt==="all"||s.m===filt);
+const tag=(s)=>st.a[s.id]?(st.a[s.id]===s.a?`<span class="tag y">✓ Você acertou</span>`:`<span class="tag n">✗ Você errou</span>`):"";
+const chp=(s)=>`<span class="ch" style="--c:${M[s.m].c}">${s.ch}</span>`;
+
+const score=()=>{
+const ans=Object.keys(st.a).length,ac=S.filter(s=>st.a[s.id]===s.a).length;
+document.getElementById("score").innerHTML=`Edição de hoje: <b>${order.filter(s=>st.r[s.id]).length}</b> de ${order.length} lidas · <b>${ac}</b> acertos${ans?` (${Math.round(ac/ans*100)}%)`:""}`;
+};
+
+let lim=99;
+const rel=(s,n)=>order.filter(x=>x!==s&&x.g&&x.g===s.g).sort((x,y)=>(st.r[x.id]?1:0)-(st.r[y.id]?1:0)).slice(0,n);
+const relHtml=(s,n)=>{const r=rel(s,n);return r.length?`<ul class="rel">${r.map(x=>`<li><button type="button" data-id="${x.id}"><span>${x.h}</span><small>${x.ago}</small></button></li>`).join("")}</ul>`:""};
+const post=(s)=>`<li class="post"><button class="it${st.r[s.id]?" seen":""}" type="button" data-id="${s.id}"><div>${chp(s)}<h3>${s.h}</h3>${s.id.charCodeAt(1)%2?`<p>${s.l}</p>`:""}<span class="when">${s.ago} · ${M[s.m].n}${s.j?" · Jurisprudência":""}${tag(s)}</span></div><div class="ph">${art(s)}</div></button>${relHtml(s,s.id.charCodeAt(1)%3===0?1:2)}</li>`;
+const block=(title,items)=>{if(items.length<2)return "";const [f,...sd]=items;return `<li class="blk"><h3 class="bh">${title}</h3><button class="bf${st.r[f.id]?" seen":""}" type="button" data-id="${f.id}"><div class="ph">${art(f)}</div><div class="ov"><h4>${f.h}</h4><small>${f.ago} · ${M[f.m].n}</small></div></button>${sd.map(x=>`<button class="bs${st.r[x.id]?" seen":""}" type="button" data-id="${x.id}"><div class="ph">${art(x)}</div><div><h5>${x.h}</h5><small>${x.ago}</small></div></button>`).join("")}</li>`};
+const pick=(arr,n)=>{const u=arr.filter(s=>!st.r[s.id]),r=arr.filter(s=>st.r[s.id]);return [...u,...r].slice(0,n)};
+const render=()=>{
+const v=vis(),un=v.filter(s=>!st.r[s.id]),rd=v.filter(s=>st.r[s.id]);
+const seq=[...un,...rd];
+const [a,b,c,...rest]=seq;
+const sub=(s)=>s?`<div class="sc"><button class="card${st.r[s.id]?" seen":""}" type="button" data-id="${s.id}"><div class="ph">${art(s)}</div>${chp(s)}<h3>${s.h}</h3>${tag(s)}</button>${relHtml(s,1)}</div>`:"";
+const ks=Object.keys(M),ed=ks[(new Date().getDate())%ks.length];
+const blocks=filt==="all"?{4:block("Caiu na prova 📝",pick(order.filter(s=>s.f==="prova"),4)),10:block("Tribunais ⚖️",pick(order.filter(s=>s.j),4)),16:block(`Pelo edital 🔄 ${M[ed].n}`,pick(order.filter(s=>s.m===ed),4))}:{};
+const shown=rest.slice(0,lim);
+let feed="";shown.forEach((s,i)=>{feed+=post(s);if(blocks[i+1])feed+=blocks[i+1]});
+document.getElementById("home").innerHTML=(a?`<div class="leadw"><button class="card lead${st.r[a.id]?" seen":""}" type="button" data-id="${a.id}"><div class="ph">${art(a)}</div><div class="ov"><span class="ch">${a.ch}</span><h2>${a.h}</h2><p>${a.l}</p></div></button>${relHtml(a,2)}</div>`:"")+
+(b?`<div class="subs">${sub(b)}${sub(c)}</div>`:"")+
+`<h2 class="sec">Últimas notícias</h2><ul class="feed">${feed}</ul>${rest.length>lim?`<button type="button" class="more-b" id="moreBtn">Mostrar mais</button>`:""}`;
+score();
+};
+
+const nav=()=>{
+const all=[["all","Todas",""],...Object.keys(M).map(k=>[k,M[k].n,M[k].c])];
+document.getElementById("nav").innerHTML=all.map(([k,n,c])=>`<button type="button" data-f="${k}" style="--c:${c||"var(--ink)"}" aria-pressed="${filt===k}">${n}</button>`).join("");
+};
+
+const artEl=document.getElementById("art"),ac=document.getElementById("ac");
+const open=(id)=>{
+const s=S.find(x=>x.id===id);if(!s)return;
+cur=s;st.r[s.id]=1;save();
+const an=st.a[s.id],col=M[s.m].c;
+const fb=an?(an===s.a?`<div class="fb"><b style="color:var(--ok)">Resposta certa</b>${s.w}</div>`:`<div class="fb"><b style="color:var(--bad)">Resposta errada</b>O gabarito é ${s.a==="C"?"Certo":"Errado"}. ${s.w}</div>`):"";
+const cls=(x)=>an?(x===s.a?"b rt":(x===an?"b wr":"b")):"b";
+const rel=order.filter(x=>x.m===s.m&&x!==s).sort((x,y)=>(st.r[x.id]?1:0)-(st.r[y.id]?1:0)).slice(0,3);
+ac.style.setProperty("--c",col);
+const tbl=(t)=>`<div class="scroll"><table class="tb"><thead><tr>${t.h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map((c,k)=>k===0&&t.h[0]===""?`<th>${c}</th>`:`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const pv=s.pv?`<div class="pv"><h4>A questão</h4><p class="pvb">${s.pv.b}</p><p class="pve">${s.pv.e}</p><ol class="pvo">${s.pv.o.map(o=>`<li>${o}</li>`).join("")}</ol><details><summary>Ver gabarito e comentário</summary><p><b>Gabarito: ${s.pv.gab}.</b> ${s.pv.c}</p></details></div>`:"";
+ac.innerHTML=`${s.ch.startsWith(FMT[s.f])?"":`<span class="fmt">${FMT[s.f]}</span>`}${chp(s)}<h1 id="aT">${s.h}</h1><p class="fina">${s.l}</p>
+<div class="by">Por <b>Redação NetFisco</b> · ${s.ago} · ${M[s.m].n}</div>
+<figure><div class="ph">${art(s)}</div><figcaption>${s.ch.replace(/[^\p{L}\p{N} .,º-]/gu,"").trim()}. Foto: Unsplash</figcaption></figure>
+${s.p.map(x=>`<p class="txt">${x}</p>`).join("")}
+${s.ls?`${s.lt?`<h3 class="st">${s.lt}</h3>`:""}<ol class="lst">${s.ls.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}
+${s.tb?tbl(s.tb):""}
+${s.p2?`<p class="txt">${s.p2}</p>`:""}
+${s.ev.length?`<details class="ev"><summary>Ver evidência <small>${s.ev.some(e=>e[0]==="L")?"texto da lei":"referência"}${s.ev.some(e=>e[0]==="R")?" e trecho do seu material":""}</small></summary>${s.ev.map(e=>`<div class="evi"><span class="evk evk-${e[0]}">${{L:"Lei seca",R:"Seu material",T:"Referência técnica"}[e[0]]}</span><h5>${e[1]}</h5><blockquote>${e[2]}</blockquote>${e[3]?`<a href="${e[3]}" target="_blank" rel="noopener">${e[0]==="R"?"Abrir no seu Drive":"Abrir texto oficial no Planalto"} ↗</a>`:""}</div>`).join("")}</details>`:""}
+${pv}
+${s.cf?`<div class="cf"><h4>O que confunde na prova</h4><p>${s.cf}</p></div>`:""}
+${s.j?`<div class="jur"><h4>O que dizem os tribunais</h4><p>${s.j}</p></div>`:""}
+<div class="pts"><h4>Em 3 pontos</h4><ul>${s.pt.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+<p class="src">Fonte: ${s.s}${s.d?` · Baseado no seu resumo: ${s.d}`:""}${s.ill?" · Caso ilustrativo, criado para fins de estudo":""}</p>
+<div class="quiz"><h4>Teste seu conhecimento</h4><p>${s.q}</p><div class="bt"><button type="button" class="${cls("C")}" data-ans="C" ${an?"disabled":""}>Certo</button><button type="button" class="${cls("E")}" data-ans="E" ${an?"disabled":""}>Errado</button></div>${fb}</div>
+<button type="button" class="nx" id="nextBtn">Próxima notícia</button>
+${rel.length?`<div class="more"><h4>Mais em ${M[s.m].n}</h4><ul class="feed">${rel.map(x=>`<li><button class="it${st.r[x.id]?" seen":""}" type="button" data-id="${x.id}"><div>${chp(x)}<h3>${x.h}</h3><span class="when">${x.ago}${tag(x)}</span></div><div class="ph">${art(x)}</div></button></li>`).join("")}</ul></div>`:""}`;
+artEl.classList.add("on");artEl.scrollTop=0;
+document.getElementById("back").focus();
+render();
+};
+const close=()=>{artEl.classList.remove("on");cur=null};
+const next=()=>{const v=vis();const u=v.filter(x=>!st.r[x.id]);const n=u[0]||v[(v.indexOf(cur)+1)%v.length];if(n)open(n.id);else close()};
+
+document.addEventListener("click",(e)=>{
+const f=e.target.closest("[data-f]");if(f){filt=f.dataset.f;nav();render();window.scrollTo(0,0);return}
+const it=e.target.closest("[data-id]");if(it){open(it.dataset.id);return}
+const a=e.target.closest("[data-ans]");if(a&&cur&&!st.a[cur.id]){st.a[cur.id]=a.dataset.ans;save();const y=artEl.scrollTop;open(cur.id);artEl.scrollTop=y;return}
+if(e.target.closest("#moreBtn")){lim+=12;render();return}
+if(e.target.closest("#nextBtn")){next();return}
+if(e.target.closest("#back")){close();return}
+if(e.target.id==="reset"){st={r:{},a:{}};save();render();}
+});
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&artEl.classList.contains("on"))close()});
+
+nav();render();
+}
+</script>
+</body>
+</html>
